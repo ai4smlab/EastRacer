@@ -64,7 +64,7 @@ h2{font:700 15px Tajawal;color:var(--sand);margin:20px 0 8px}
 .tr{position:absolute;right:16px;top:12px;text-align:right}
 .tr .t{font-size:40px;line-height:1}
 .tr .sub{font-size:19px;opacity:.9}
-.lm{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:700 18px Tajawal;background:rgba(0,112,60,.82);padding:6px 16px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity .5s}.lm.on{opacity:1}
+.lm{position:absolute;top:54px;left:50%;transform:translateX(-50%);font:700 18px Tajawal;background:rgba(0,112,60,.82);padding:6px 16px;border-radius:20px;white-space:pre-line;text-align:center;max-width:92vw;width:max-content;line-height:1.3;opacity:0;transition:opacity .5s}.lm.on{opacity:1}@media(max-width:600px){.lm{font-size:14px;padding:5px 12px}}
 .tc{position:absolute;top:14px;left:50%;transform:translateX(-50%);font:700 17px Tajawal;background:rgba(8,21,26,.55);padding:4px 14px;border-radius:20px;white-space:nowrap}
 #mini{position:absolute;left:14px;bottom:14px;width:160px;height:160px;background:rgba(8,21,26,.5);border-radius:16px}
 .spd{position:absolute;right:20px;bottom:14px;text-align:right}
@@ -640,7 +640,7 @@ function buildCampus(g,tr){
  addSign(g,tr,f(0.27),-1,'طريق الحزام الأكاديمي','Academic Belt Road','#1d4f8c','#ffffff');
  addSign(g,tr,f(0.55),1,'المكتبة الرئيسية • مبنى ٨','Main Library  ·  Building 8','#1d4f8c','#ffffff');
  addSign(g,tr,f(0.8),-1,'الظهران • الخبر','Dhahran  ·  Al Khobar','#1d4f8c','#ffffff');
- world.marks=[{x:-108,z:40,r:330,en:'KFUPM Water Tower',ar:'برج المياه بالجامعة'},{x:-151,z:43,r:250,en:'Jabal Mosque',ar:'مسجد الجبل'},{x:36,z:86,r:330,en:'Main Library, Building 8',ar:'المكتبة الرئيسية، مبنى ٨'},{x:245,z:253,r:220,en:'Computer Science, Building 22',ar:'علوم الحاسب، مبنى ٢٢'},{x:739,z:-19,r:260,en:'KFUPM Stadium',ar:'الاستاد الرياضي'}];
+ world.marks=[{x:-108,z:40,r:330,en:'KFUPM Water Tower',ar:'برج المياه بالجامعة'},{x:-151,z:43,r:250,en:'Jabal Mosque',ar:'مسجد الجبل'},{x:36,z:86,r:330,en:'Main Library, Building 8',ar:'المكتبة الرئيسية، مبنى ٨'},{x:245,z:253,r:220,en:'College of Computing and Mathematics (CCM), Building 22',ar:'كلية الحوسبة والرياضيات، مبنى ٢٢'},{x:739,z:-19,r:260,en:'KFUPM Stadium',ar:'الاستاد الرياضي'}];
 }
 
 function buildDesert(g,tr){
@@ -1289,7 +1289,7 @@ function frame(now){
  // hud
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').innerHTML=''}
  if(lmT>0){lmT-=dt;if(lmT<=0)$('lm').className='lm'}
- if(player&&world&&world.marks&&(state==='race'||state==='count'))for(const m of world.marks)if(Math.hypot(player.x-m.x,player.z-m.z)<m.r&&raceT-(m.t??-99)>40){m.t=raceT;$('lm').textContent=m.en+'  ·  '+m.ar;$('lm').className='lm on';lmT=4.5}
+ if(player&&world&&world.marks&&(state==='race'||state==='count'))for(const m of world.marks)if(Math.hypot(player.x-m.x,player.z-m.z)<m.r&&raceT-(m.t??-99)>40){m.t=raceT;$('lm').textContent=m.en+'\n'+m.ar;$('lm').className='lm on';lmT=4.5}
  if(player&&(state==='race'||state==='count'||state==='done')){hudT-=dt;if(hudT<=0){hudT=0.08;
   const spd=Math.round(Math.abs(player.vf)*3.6);$('hSpd').textContent=spd;$('hBar').style.width=clamp(spd/300*100,0,100)+'%';$('hGear').textContent=player.vf<-0.5?'R':Math.abs(player.vf)<0.3?'N':gearOf(player).g;
   const rank=[...cars].sort((a,b)=>(b.finished-a.finished)||(a.finished?a.finishT-b.finishT:prog(b)-prog(a))).indexOf(player)+1;$('hPos').textContent=rank;
