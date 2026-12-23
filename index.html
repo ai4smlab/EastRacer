@@ -935,8 +935,10 @@ function impact(x,y,z,v,nx,nz,mine,wall){const pd=player?Math.hypot(x-player.x,z
 const AU={ctx:null},AMB={pass:0,horn:0,gull:0,siren:0,truck:0,gust:0.5,gustT:0.5};
 function ensureAudio(){
  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
- try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C();AU.ctx=ctx;
-  AU.master=ctx.createGain();AU.master.gain.value=0.95;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;AU.master.connect(comp);comp.connect(ctx.destination);
+ try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const C=window.AudioContext||window.webkitAudioContext,ctx=new C({latencyHint:'interactive'});AU.ctx=ctx;
+  {const b=ctx.createBuffer(1,1,22050),u=ctx.createBufferSource();u.buffer=b;u.connect(ctx.destination);u.start(0)}
+  AU.master=ctx.createGain();AU.master.gain.value=2.2;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=8;comp.attack.value=0.003;comp.release.value=0.2;const mk=ctx.createGain();mk.gain.value=1.25;AU.master.connect(comp);comp.connect(mk);mk.connect(ctx.destination);
   AU.amb=ctx.createGain();AU.amb.gain.value=cfg.music?cfg.vol*0.6:0;AU.amb.connect(AU.master);
   AU.sfx=ctx.createGain();AU.sfx.gain.value=cfg.sfx?0.75:0;AU.sfx.connect(AU.master);AU.crash=ctx.createGain();AU.crash.gain.value=1.5;AU.crash.connect(AU.master);
   const sr=ctx.sampleRate,nb=ctx.createBuffer(1,sr*2,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;AU.noise=nb;
@@ -1046,7 +1048,7 @@ document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
  const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on');b.setPointerCapture?.(e.pointerId)},off=()=>{keys[k]=false;b.classList.remove('on')};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 const isTouch=matchMedia('(pointer:coarse)').matches;
-addEventListener('pointerdown',()=>{if(cfg.music||cfg.sfx)ensureAudio()},{once:false});
+for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,()=>{if(cfg.music||cfg.sfx)ensureAudio()},{passive:true});
 
 /* ---------- game state ---------- */
 let state='load',raceT=0,countT=0,camMode=0,shake=0,finishOrder=[],menuA=0,msgT=0,lastCount=0;
