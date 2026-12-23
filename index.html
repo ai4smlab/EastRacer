@@ -78,6 +78,8 @@ h2{font:700 15px Tajawal;color:var(--sand);margin:20px 0 8px}
 #touch div{display:flex;gap:12px}
 #touch button{pointer-events:auto;width:82px;height:82px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,21,26,.45);font:800 18px 'Saira Condensed';touch-action:none;user-select:none;-webkit-user-select:none}
 #touch button.on{background:rgba(242,179,61,.45)}
+#touch .ped{display:grid;grid-template-columns:82px 82px;gap:10px 12px;align-items:end;justify-items:center}
+#touch .ped .rev{width:62px;height:62px;font-size:16px}
 #hit{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,rgba(255,250,235,.85),rgba(255,190,120,.35) 55%,rgba(255,160,90,0) 80%)}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Tajawal;color:var(--sand)}
 @media(max-width:760px){
@@ -134,7 +136,7 @@ h2{font:700 15px Tajawal;color:var(--sand);margin:20px 0 8px}
 
 <div id="touch" hidden>
  <div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
- <div><button data-k="brake">Brake</button><button data-k="gas">Gas</button></div>
+ <div class="ped"><button data-k="rev" class="rev" aria-label="Reverse">Rev</button><span></span><button data-k="brake">Brake</button><button data-k="gas">Gas</button></div>
 </div>
 
 <div id="pause" class="ov small" hidden>
@@ -1140,7 +1142,7 @@ function frame(now){
   if(countT<=0.6){state='race';flash('GO!','يلا!',1.1);beep(true);cheer(0.8)}}
  if(state==='race'||state==='done'){
   raceT+=dt;
-  if(state==='race'){const L=keys.arrowleft||keys.a||keys.left,Rr=keys.arrowright||keys.d||keys.right;player.in.steer=(Rr?1:0)-(L?1:0);player.in.thr=(keys.arrowup||keys.w||keys.gas)?1:0;player.in.brk=(keys.arrowdown||keys.s||keys.brake)?1:0;player.in.hb=keys[' ']?1:0}
+  if(state==='race'){const L=keys.arrowleft||keys.a||keys.left,Rr=keys.arrowright||keys.d||keys.right;player.in.steer=(Rr?1:0)-(L?1:0);player.in.thr=(keys.arrowup||keys.w||keys.gas)?1:0;player.in.brk=(keys.arrowdown||keys.s||keys.brake||keys.rev)?1:0;player.in.hb=keys[' ']?1:0}
   for(const c of cars){if(c.ai){aiDrive(c,dt);if(state==='race'&&c!==player){const gap=prog(player)-prog(c);c.skill=clamp(c.skill+(gap>60?0.02:gap<-120?-0.02:0)*dt,0.84,1.02)}}stepCar(c,dt)}
   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)collide(cars[i],cars[j]);
   for(const c of cars)if(c.scrape>0.2&&Math.random()<c.scrape){const sg=Math.sign(c.d)||1,sx=track.SX[c.idx]*sg,sz=track.SZ[c.idx]*sg;spark(c.x+sx*c.spec.W*0.5,c.y+0.45,c.z+sz*c.spec.W*0.5,-sx,-sz,0.25)}
