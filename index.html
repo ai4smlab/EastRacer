@@ -75,10 +75,10 @@ h2{font:700 15px Tajawal;color:var(--sand);margin:20px 0 8px}
 #msg.warn{font-size:46px;color:#ff7a6b}
 #pauseBtn{position:absolute;top:104px;right:16px;pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(8,21,26,.6);font:800 18px 'Saira Condensed'}
 #touch{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px 10px max(14px,env(safe-area-inset-bottom));pointer-events:none}
-#touch .pad{display:grid;grid-template-columns:repeat(5,var(--tb));grid-template-rows:var(--tb);grid-template-areas:"v l g r b";gap:8px;--tb:min(74px,calc((100vw - 52px)/5))}
+#touch .pad{display:grid;grid-template-columns:var(--tb) var(--tb) calc(var(--tb)*1.3) var(--tb) var(--tb);grid-template-rows:calc(var(--tb)*1.3);grid-template-areas:"v l g r b";align-items:center;gap:8px;--tb:min(70px,calc((100vw - 52px)/5.3))}
 #touch button{pointer-events:auto;width:var(--tb);height:var(--tb);border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,21,26,.45);font:800 18px 'Saira Condensed';touch-action:none;user-select:none;-webkit-user-select:none}
 #touch button.on{background:rgba(242,179,61,.45)}
-#touch button[data-k=gas]{border-radius:14px}
+#touch button[data-k=gas]{border-radius:16px;width:calc(var(--tb)*1.3);height:calc(var(--tb)*1.3);font-size:22px}
 #hit{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,rgba(255,250,235,.85),rgba(255,190,120,.35) 55%,rgba(255,160,90,0) 80%)}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Tajawal;color:var(--sand)}
 @media(max-width:760px){
@@ -827,7 +827,7 @@ function carGeo(spec){
  for(const gp of spec.grille)decal('front','grille',gp,0.008,gp[0][0]>0,4);
  if(spec.skid)decal('front','disc',spec.skid,0.007,false);
  if(spec.fog)decal('front','trim',spec.fog,0.007,true);
- decal('front','plate',rect(-0.26,0.26,spec.fplate-0.065,spec.fplate+0.065),0.014,false);
+ decal('front','plate',rect(-0.26,0.26,spec.fplate-0.056,spec.fplate+0.056),0.014,false);
  // rear end
  if(spec.tail==='bar'){const [y0,y1]=spec.tailY;decal('rear','tailH',[[-0.86,y0],[0.86,y0],[0.87,y1],[-0.87,y1]],0.006,false);decal('rear','tail',[[-0.85,y0+0.022],[0.85,y0+0.022],[0.85,y0+0.038],[-0.85,y0+0.038]],0.010,false);
   decal('rear','tail',[[0.62,y0+0.006],[0.85,y0+0.006],[0.855,y1-0.006],[0.62,y1-0.006]],0.009,true)}
@@ -835,11 +835,11 @@ function carGeo(spec){
  if(spec.tbar)decal('rear','tail',spec.tbar,0.008,false);
  if(spec.tchrome)decal('rear','chrome',spec.tchrome,0.008,false);
  decal('rear','trim',spec.diff,0.006,false);if(spec.rskid)decal('rear','disc',spec.rskid,0.009,false);
- decal('rear','plate',rect(-0.26,0.26,spec.rplate-0.065,spec.rplate+0.065),0.014,false);
+ decal('rear','plate',rect(-0.26,0.26,spec.rplate-0.056,spec.rplate+0.056),0.014,false);
  const dg={};for(const k in D){const o=D[k],g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(o.P,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(o.U,2));g2.setIndex(o.I);g2.computeVertexNormals();
   dg[k]=g2}
  // plate UVs: map the plate rectangle to 0..1
- if(dg.plate){const uv=dg.plate.attributes.uv,pp=dg.plate.attributes.position;for(let i=0;i<uv.count;i++){const front=pp.getX(i)>0,y=pp.getY(i),zc=pp.getZ(i),yc=front?spec.fplate:spec.rplate;uv.setXY(i,front?(zc+0.26)/0.52:(0.26-zc)/0.52,(y-(yc-0.065))/0.13)}}
+ if(dg.plate){const uv=dg.plate.attributes.uv,pp=dg.plate.attributes.position;for(let i=0;i<uv.count;i++){const front=pp.getX(i)>0,y=pp.getY(i),zc=pp.getZ(i),yc=front?spec.fplate:spec.rplate;uv.setXY(i,front?(0.26-zc)/0.52:(zc+0.26)/0.52,(y-(yc-0.056))/0.112)}}
  // attachment points
  const mh=cast('side',spec.mirror[0],spec.mirror[1]),rails=[];
  if(spec.rails)for(const sd of[-1,1]){const xs=[],ys=[];for(let x=spec.dlo[2][0];x>spec.dlo[3][0];x-=0.2){const h=cast('top',x,sd*0.55);if(h){xs.push(x);ys.push(h.p.y)}}rails.push({sd,x0:xs[0],x1:xs[xs.length-1],y:Math.max(...ys)})}
@@ -847,14 +847,33 @@ function carGeo(spec){
  return CARGEO[spec.id]={body:geo,dg,mh,rails,exh,ar,a0,flares}}
 
 function makeCar(spec,color){
- plateTex=plateTex||canvasTex(256,64,(x,w,h)=>{x.fillStyle='#f4f4f2';x.fillRect(0,0,w,h);x.strokeStyle='#222';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';
-  x.font='700 24px Tajawal, sans-serif';x.fillText('١٤٤٨  ح ر س',w/2,h*0.3);x.font='700 26px "Saira Condensed", sans-serif';x.fillText('1448  HRS',w/2,h*0.74)});
+ plateTex=plateTex||canvasTex(1024,220,(x,w,h)=>{
+  const rr=(x0,y0,ww,hh,r)=>{x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+ww,y0,x0+ww,y0+hh,r);x.arcTo(x0+ww,y0+hh,x0,y0+hh,r);x.arcTo(x0,y0+hh,x0,y0,r);x.arcTo(x0,y0,x0+ww,y0,r);x.closePath()};
+  x.fillStyle='#fbfbf8';x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=10;rr(8,8,w-16,h-16,22);x.stroke();
+  const L=455,M=600,mid=h/2;x.lineWidth=6;x.beginPath();x.moveTo(L,8);x.lineTo(L,h-8);x.moveTo(M,8);x.lineTo(M,h-8);x.moveTo(8,mid);x.lineTo(L,mid);x.moveTo(M,mid);x.lineTo(w-8,mid);x.stroke();
+  x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';
+  const cols=(a,b,n)=>[...Array(n)].map((_,k)=>a+(b-a)*(k+0.5)/n);
+  const nc=cols(20,L,4),lc=cols(M,w-20,3);
+  '٢٠٣٠'.split('').forEach((c,k)=>{x.font='900 84px Tajawal, sans-serif';x.fillText(c,nc[k],mid/2+6)});
+  '2030'.split('').forEach((c,k)=>{x.font='600 82px "Saira Condensed", Arial Narrow, sans-serif';x.fillText(c,nc[k],mid+mid/2+4)});
+  ['د','س','ر'].forEach((c,k)=>{x.font='700 78px Tajawal, sans-serif';x.fillText(c,lc[k],mid/2+4)});
+  ['D','S','R'].forEach((c,k)=>{x.font='600 82px "Saira Condensed", Arial Narrow, sans-serif';x.fillText(c,lc[k],mid+mid/2+4)});
+  // center strip: palm and crossed swords, country name, KSA, dot
+  const cx=(L+M)/2;x.strokeStyle='#111';x.fillStyle='#111';x.lineCap='round';
+  x.lineWidth=4;x.beginPath();x.moveTo(cx,30);x.lineTo(cx,66);x.stroke();
+  x.lineWidth=2.4;for(let k=0;k<11;k++){const a=Math.PI*(1.08+k*0.084),ex=cx+Math.cos(a)*24,ey=31+Math.sin(a)*15+Math.abs(Math.cos(a))*12;x.beginPath();x.moveTo(cx,30);x.quadraticCurveTo(cx+Math.cos(a)*14,30+Math.sin(a)*14,ex,ey);x.stroke()}
+  x.beginPath();x.arc(cx,30,4,0,Math.PI*2);x.fill();
+  x.lineWidth=3;for(const sd of[-1,1]){x.beginPath();x.moveTo(cx-sd*27,50);x.quadraticCurveTo(cx-sd*4,74,cx+sd*27,70);x.stroke();x.lineWidth=2.5;x.beginPath();x.moveTo(cx-sd*30,46);x.lineTo(cx-sd*23,55);x.stroke();x.lineWidth=3}
+  x.fillStyle='#111';x.font='700 19px Tajawal, sans-serif';x.fillText('السعودية',cx,mid-14);
+  x.font='800 42px Arial, sans-serif';x.fillText('KSA',cx,mid+26);
+  x.beginPath();x.arc(cx+38,h-40,14,0,Math.PI*2);x.fill();
+  const hg=x.createLinearGradient(cx-58,0,cx-8,0);hg.addColorStop(0,'#9fb4d6');hg.addColorStop(0.5,'#d9e2ef');hg.addColorStop(1,'#a7c0c9');x.fillStyle=hg;x.fillRect(cx-60,h-52,48,22)});
  const G=carGeo(spec),g=new THREE.Group(),m=new THREE.Group();m.rotation.y=-Math.PI/2;g.add(m);
  const L2=spec.L/2,W2=spec.W/2,R=spec.wr,axles=[spec.fa,spec.ra];
  const light=new THREE.Color(color).getHSL({}).l>0.6;
  const paint=new THREE.MeshPhysicalMaterial({color,metalness:light?0.15:0.5,roughness:light?0.3:0.34,clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:1.15});
  const tailMat=new THREE.MeshStandardMaterial({color:'#4a0306',emissive:new THREE.Color('#ff1818'),emissiveIntensity:1.1,roughness:0.2,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3});
- plateMat=plateMat||new THREE.MeshStandardMaterial({map:plateTex,roughness:0.5,polygonOffset:true,polygonOffsetFactor:-3});
+ plateMat=plateMat||new THREE.MeshStandardMaterial({map:plateTex,roughness:0.5,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3});
  const MK={glass:glassMat,trim:trimMat,chrome:chromeMat,lamp:lampHouse,head:headMat,proj:projMat,tailH:tailHouse,tail:tailMat,grille:grilleMat,disc:discMat,plate:plateMat};
  const body=new THREE.Mesh(G.body,paint);body.castShadow=true;body.receiveShadow=true;m.add(body);
  for(const k in G.dg){const me=new THREE.Mesh(G.dg[k],MK[k]);m.add(me)}
